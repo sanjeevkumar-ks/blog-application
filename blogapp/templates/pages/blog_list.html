@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="blog-list-container">
+    <h2>Explore blogs</h2>
+
+    <div class="blog-grid">
+        {% for blog in blogs %}
+            <a href="{% url 'blog_detail' blog.id %}" class="blog-card" style="text-decoration: none; color: inherit; display: flex; flex-direction: column;">
+                <h3>{{ blog.title }}</h3>
+                <p>{{ blog.content|truncatewords:20 }}</p>
+                <span>By {{ blog.author.username }}</span>
+            </a>
+        {% empty %}
+            <div style="color: var(--text-secondary); text-align: center; padding: 40px;">
+                <i class="ph ph-files" style="font-size: 48px; margin-bottom: 10px; color: #CCC;"></i>
+                <p>No blogs published yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

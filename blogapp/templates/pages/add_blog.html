@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="blog-form-container">
+    <div class="blog-form-card">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <input type="text" name="title" placeholder="Blog title..." required>
+            <textarea name="content" placeholder="Start writing your story..." required></textarea>
+
+            <button type="submit">Publish Story</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

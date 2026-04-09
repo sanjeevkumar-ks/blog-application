@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="admin-container"
+    style="max-width: 1000px; margin: 40px auto; display: flex; flex-direction: column; gap: 40px;">
+
+    <div>
+        <h2 style="font-size: 28px; margin-bottom: 24px;">Manage Users</h2>
+
+        <div
+            style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                <thead>
+                    <tr style="background: #F9F9F9; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 16px;">Username</th>
+                        <th style="padding: 16px;">Email</th>
+                        <th style="padding: 16px;">Joined</th>
+                        <th style="padding: 16px; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for user_obj in users %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+
+                        <!-- Username -->
+                        <td style="padding: 16px;">
+                            {{ user_obj.username }}
+                            {% if user_obj.is_superuser %}
+                            <span
+                                style="font-size: 10px; background: black; color: white; padding: 2px 6px; border-radius: 4px; margin-left: 8px;">
+                                ADMIN
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td style="padding: 16px; color: var(--text-secondary);">
+                            {{ user_obj.email }}
+                        </td>
+
+                        <td style="padding: 16px; color: var(--text-secondary);">
+                            {{ user_obj.date_joined|date:"M d, Y" }}
+                        </td>
+
+                        <td style="padding: 16px; text-align: right;">
+                            {% if not user_obj.is_superuser %}
+                            <form action="{% url 'admin_delete_user' user_obj.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="background: none; border: none; color: #DB4437; cursor: pointer;">
+                                    Delete
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+                            No users found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+
+    <div>
+        <h2 style="font-size: 28px; margin-bottom: 24px;">Manage Blogs</h2>
+
+        <div
+            style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+                <thead>
+                    <tr style="background: #F9F9F9; border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 16px;">Title</th>
+                        <th style="padding: 16px;">Author</th>
+                        <th style="padding: 16px;">Comments</th>
+                        <th style="padding: 16px; text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for blog in blogs %}
+                    <tr style="border-bottom: 1px solid var(--border-color);">
+
+                        <td style="padding: 16px;">
+                            {{ blog.title }}
+                        </td>
+
+                        <td style="padding: 16px; color: var(--text-secondary);">
+                            {{ blog.author.username }}
+                        </td>
+
+                        <td style="padding: 16px; color: var(--text-secondary);">
+                            {{ blog.comments.count }}
+                        </td>
+
+                        <td style="padding: 16px; text-align: right;">
+                            <a href="{% url 'admin_view_blog' blog.id %}"
+                                style="margin-right: 12px; text-decoration: none;">
+                                View
+                            </a>
+
+                            <form action="{% url 'admin_delete_blog' blog.id %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    style="background: none; border: none; color: #DB4437; cursor: pointer;">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="padding: 40px; text-align: center; color: var(--text-secondary);">
+                            No blogs found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

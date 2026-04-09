@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="blog-form-container">
+    <div class="blog-form-card">
+        <form method="POST">
+            {% csrf_token %}
+            
+            <input type="text" name="title" value="{{ blog.title }}" placeholder="Blog title..." required>
+            <textarea name="content" placeholder="Start writing your story..." required>{{ blog.content }}</textarea>
+
+            <button type="submit">Save Changes</button>
+            <a href="{% url 'blog_detail' blog.id %}" style="margin-left: 16px; color: var(--text-secondary); font-size: 14px; font-weight: 600;">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

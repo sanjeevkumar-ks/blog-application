@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ blog.title }}{% endblock %}
+
+{% block content %}
+<div class="blog-detail-container" style="max-width: 800px; margin: 40px auto; background: var(--surface-color); padding: 40px; border-radius: 16px; border: 1px solid var(--border-color);">
+    
+    <div class="blog-story" style="margin-bottom: 60px;">
+        <h1 style="font-size: 36px; font-weight: 700; letter-spacing: -1px; margin-bottom: 16px; line-height: 1.2;">{{ blog.title }}</h1>
+        <div class="author-meta" style="display: flex; align-items: center; gap: 12px; margin-bottom: 30px; color: var(--text-secondary); font-size: 14px;">
+            <div class="avatar" style="width: 32px; height: 32px;"></div>
+            <div>
+                <strong>{{ blog.author.username }}</strong><br>
+                <span>Published on {{ blog.created_at|date:"M d, Y" }}</span>
+            </div>
+        </div>
+        <div class="blog-body" style="font-size: 18px; line-height: 1.8; color: var(--text-primary);">
+            {{ blog.content|linebreaks }}
+        </div>
+    </div>
+
+    <div class="comments-section" style="border-top: 1px solid var(--border-color); padding-top: 40px;">
+        <h3 style="font-size: 20px; margin-bottom: 24px;">Responses ({{ comments.count }})</h3>
+        
+        {% if user.is_authenticated %}
+        <form method="POST" action="{% url 'add_comment' blog.id %}" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; background: #FAFAFA; padding: 20px; border-radius: 12px; border: 1px solid var(--border-color);">
+            {% csrf_token %}
+            <textarea name="content" placeholder="What are your thoughts?" required style="width: 100%; min-height: 80px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); font-family: inherit; font-size: 14px; outline: none; resize: vertical;"></textarea>
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="submit" class="primary-btn" style="padding: 8px 16px; border-radius: 6px;">Respond</button>
+            </div>
+        </form>
+        {% else %}
+        <div style="margin-bottom: 40px; padding: 20px; background: #FAFAFA; border-radius: 12px; text-align: center; color: var(--text-secondary);">
+            <a href="{% url 'login' %}" style="text-decoration: underline; font-weight: 600;">Log in</a> to leave a response.
+        </div>
+        {% endif %}
+
+        <div class="comments-list" style="display: flex; flex-direction: column; gap: 24px;">
+            {% for comment in comments %}
+            <div class="comment-card" style="padding-bottom: 24px; border-bottom: 1px solid #F0F0F0;">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                    <div class="avatar" style="width: 28px; height: 28px; background: url('https://i.pravatar.cc/100?u={{ comment.user.username }}') center/cover;"></div>
+                    <div style="font-size: 14px;">
+                        <strong style="color: var(--text-primary);">{{ comment.user.username }}</strong>
+                        <span style="color: #999; margin-left: 8px;">{{ comment.created_at|timesince }} ago</span>
+                    </div>
+                </div>
+                <p style="margin: 0; font-size: 15px; line-height: 1.6; color: var(--text-secondary);">{{ comment.content }}</p>
+            </div>
+            {% empty %}
+            <p style="color: #999; text-align: center; padding: 20px 0;">No responses yet. Be the first to start the conversation.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

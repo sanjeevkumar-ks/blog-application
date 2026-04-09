@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="blog-list-container">
+    <h2>My Profile</h2>
+    <div style="margin-bottom: 40px; color: var(--text-secondary);">
+        Welcome back, <strong>{{ request.user.username }}</strong>. Manage your published stories below.
+    </div>
+
+    <div class="blog-grid">
+        {% for blog in blogs %}
+            <div class="blog-card">
+                <a href="{% url 'blog_detail' blog.id %}" style="text-decoration: none; color: inherit; flex-grow: 1;">
+                    <h3>{{ blog.title }}</h3>
+                    <p>{{ blog.content|truncatewords:20 }}</p>
+                    <span>Published {{ blog.created_at|date:"M d, Y" }}</span>
+                </a>
+                <div class="card-actions" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-color); display: flex; gap: 12px; justify-content: flex-end;">
+                    <a href="{% url 'edit_blog' blog.id %}" style="color: var(--text-secondary); display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500;">
+                        <i class="ph ph-pencil-simple"></i> Edit
+                    </a>
+                    <form action="{% url 'delete_blog' blog.id %}" method="POST" style="margin: 0;" onsubmit="return confirm('Are you sure you want to delete this story?');">
+                        {% csrf_token %}
+                        <button type="submit" style="background: none; border: none; color: #DB4437; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 500; font-family: inherit; padding: 0;">
+                            <i class="ph ph-trash"></i> Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        {% empty %}
+            <div style="color: var(--text-secondary); text-align: center; padding: 40px; grid-column: 1 / -1;">
+                <i class="ph ph-pencil-simple" style="font-size: 48px; margin-bottom: 10px; color: #CCC;"></i>
+                <p>You haven't published any stories yet.</p>
+                <a href="{% url 'add_blog' %}" class="primary-btn" style="margin-top: 16px;">Write a story</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
